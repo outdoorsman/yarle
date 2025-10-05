@@ -237,31 +237,43 @@ Metadata settings can be set via the template.
 
 ### Tag Formatting for YAML Frontmatter
 
-The `formatTagsForFrontmatter` option ensures tags are properly formatted for Obsidian compatibility. When enabled, it applies three transformations:
+The `formatTagsForFrontmatter` option ensures tags are properly formatted for Obsidian compatibility. When enabled, it applies four transformations:
 
-**1. Period Replacement**  
+**1. Year Prefix for 4-Digit Numbers**  
+4-digit numeric tags (likely years) are prefixed with "year-":
+- `2000` → `year-2000`
+- `2023` → `year-2023`
+- `1987` → `year-1987`
+
+This makes year tags more semantic and Obsidian-compatible. Only 4-digit numbers are prefixed:
+- `123` → `"123"` (not prefixed, only 3 digits)
+- `12345` → `"12345"` (not prefixed, 5 digits)
+- `2023.05` → `"2023_05"` (not prefixed, has period)
+- `123abc` → `"123abc"` (not prefixed, has letters)
+
+**2. Period Replacement**  
 Periods are replaced with underscores (Obsidian doesn't support periods in tag names):
 - `v1.2` → `v1_2`
 - `node.js` → `node_js`
 - `7.3l` → `7_3l`
 
-**2. Lowercase Conversion**  
+**3. Lowercase Conversion**  
 All tags are converted to lowercase for consistency:
 - `Technology` → `technology`
 - `Cloud-Computing` → `cloud-computing`
 - `AI` → `ai`
 
-**3. Digit-Starting Tag Quoting**  
+**4. Digit-Starting Tag Quoting**  
 Tags that start with a digit are wrapped in double quotes (Obsidian doesn't support tags starting with numbers):
 - `1.2` → `"1_2"` (period replaced, then quoted)
-- `2023.05` → `"2023_05"`
-- `123` → `"123"`
-- `7.3l` → `"7_3l"`
-- `123abc` → `"123abc"`
+- `2023.05` → `"2023_05"` (period replaced, then quoted)
+- `7.3l` → `"7_3l"` (period replaced, then quoted)
+- `123abc` → `"123abc"` (quoted)
 
 Tags that don't start with digits remain unquoted (but periods are still replaced):
 - `v2.0` → `v2_0`
 - `project123` → `project123`
+- `year-2000` → `year-2000` (from numeric tag conversion)
 
 **Configuration:**
 ```json

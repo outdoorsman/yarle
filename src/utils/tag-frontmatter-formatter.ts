@@ -1,9 +1,17 @@
 /**
  * Tag frontmatter formatting utilities
+ * - Prefixes 4-digit numeric tags with "year-" (e.g., 2000 → year-2000)
  * - Replaces periods with underscores (Obsidian doesn't support periods in tags)
  * - Converts tags to lowercase
  * - Wraps tags that start with digits in quotes (Obsidian doesn't support tags starting with numbers)
  */
+
+/**
+ * Checks if a tag is a 4-digit number (likely a year)
+ */
+export const isFourDigitNumber = (tag: string): boolean => {
+  return /^\d{4}$/.test(tag);
+};
 
 /**
  * Checks if a tag should be quoted (starts with a digit)
@@ -14,11 +22,16 @@ export const shouldQuoteTag = (tag: string): boolean => {
 };
 
 /**
- * Formats a single tag for YAML frontmatter: replaces periods, converts to lowercase, and quotes if needed
+ * Formats a single tag for YAML frontmatter: adds year prefix for 4-digit numbers, replaces periods, converts to lowercase, and quotes if needed
  */
 export const formatTagForFrontmatter = (tag: string): string => {
   // Remove leading/trailing whitespace
   tag = tag.trim();
+  
+  // Prefix 4-digit numbers with "year-" (e.g., 2000 → year-2000)
+  if (isFourDigitNumber(tag)) {
+    tag = `year-${tag}`;
+  }
   
   // Replace periods with underscores (Obsidian doesn't support periods in tags)
   tag = tag.replace(/\./g, '_');
