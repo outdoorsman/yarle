@@ -8,6 +8,7 @@ import { getHtmlFileLink } from './folder-utils';
 import { escapeStringRegexp } from './escape-string-regexp';
 import { OutputFormat } from './../output-format';
 import { performRegexpOnTag } from './get-title';
+import { formatTagForFrontmatter } from './tag-frontmatter-formatter';
 
 export const getMetadata = (note: EvernoteNoteData, notebookName: string): MetaData => {
 
@@ -186,6 +187,12 @@ export const logTags = (note: EvernoteNoteData): string => {
       cleanTag = cleanTag.replace(/ /g, replaceSpaceWith);
       if (yarleOptions.removeUnicodeCharsFromTags)
         cleanTag = cleanTag.replace(/[^\wА-Яа-я0-9_/\\-]/g, '')
+      
+      // Format tags for YAML frontmatter if enabled (lowercase + quote numeric tags)
+      if (yarleOptions.formatTagsForFrontmatter) {
+        cleanTag = formatTagForFrontmatter(cleanTag);
+      }
+      
       return `${yarleOptions.useHashTags ? '#' : ''}${cleanTag}`;
     });
 

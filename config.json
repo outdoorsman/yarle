@@ -21,6 +21,7 @@
     "skipTags": false,
     "useHashTags": true,
     "removeUnicodeCharsFromTags": false,
+    "formatTagsForFrontmatter": false,
     "outputFormat": "ObsidianMD",
     "taskOutputFormat": "ObsidianMD",
     "imageSizeFormat": "ObsidianMD",
