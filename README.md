@@ -231,8 +231,35 @@ The following configurational properties are available:
 |```convertColorsToMDHighlight```| boolean | it converts colored highlights and custom font spans to standard markdown highlights
 |```onlyConvertEnHighlights```| boolean | when true, only converts spans with `--en-highlight` attribute; when false (default), converts all colored/styled spans. Note: requires `convertColorsToMDHighlight` to be true to have any effect
 |```removeUnicodeCharsFromTags```| boolean | it removes the unicode characters (like éáűőú) from tags 
+|```formatTagsForFrontmatter```| boolean | when enabled, formats tags for YAML frontmatter by converting to lowercase and wrapping numeric-only tags in double quotes to prevent YAML interpreting them as numbers (e.g., `Technology` → `technology`, `1.2` → `"1.2"`) 
  
 Metadata settings can be set via the template.
+
+### Tag Formatting for YAML Frontmatter
+
+The `formatTagsForFrontmatter` option ensures tags are properly formatted for YAML frontmatter compatibility. When enabled, it applies two transformations:
+
+**1. Lowercase Conversion**  
+All tags are converted to lowercase for consistency:
+- `Technology` → `technology`
+- `Cloud-Computing` → `cloud-computing`
+- `AI` → `ai`
+
+**2. Numeric Tag Quoting**  
+Tags containing only numbers and periods are wrapped in double quotes to prevent YAML parsers from interpreting them as numeric values:
+- `1.2` → `"1.2"`
+- `2023.05` → `"2023.05"`
+- `123` → `"123"`
+- `1.2.3` → `"1.2.3"`
+
+**Configuration:**
+```json
+{
+  "formatTagsForFrontmatter": true
+}
+```
+
+Set to `false` to disable this feature and preserve original tag casing and formatting.
 
 
 ## Note links over notebooks? No problem, here is what to do: 

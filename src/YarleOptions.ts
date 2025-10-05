@@ -31,6 +31,7 @@ export interface YarleOptions {
     skipApplicationData?: boolean;
     skipWebClips?: boolean;
     removeUnicodeCharsFromTags?: boolean
+    formatTagsForFrontmatter?: boolean;
     skipReminderTime?: boolean;
     skipReminderOrder?: boolean;
     skipReminderDoneTime?: boolean;
