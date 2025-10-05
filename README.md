@@ -237,20 +237,31 @@ Metadata settings can be set via the template.
 
 ### Tag Formatting for YAML Frontmatter
 
-The `formatTagsForFrontmatter` option ensures tags are properly formatted for YAML frontmatter compatibility. When enabled, it applies two transformations:
+The `formatTagsForFrontmatter` option ensures tags are properly formatted for Obsidian compatibility. When enabled, it applies three transformations:
 
-**1. Lowercase Conversion**  
+**1. Period Replacement**  
+Periods are replaced with underscores (Obsidian doesn't support periods in tag names):
+- `v1.2` → `v1_2`
+- `node.js` → `node_js`
+- `7.3l` → `7_3l`
+
+**2. Lowercase Conversion**  
 All tags are converted to lowercase for consistency:
 - `Technology` → `technology`
 - `Cloud-Computing` → `cloud-computing`
 - `AI` → `ai`
 
-**2. Numeric Tag Quoting**  
-Tags containing only numbers and periods are wrapped in double quotes to prevent YAML parsers from interpreting them as numeric values:
-- `1.2` → `"1.2"`
-- `2023.05` → `"2023.05"`
+**3. Digit-Starting Tag Quoting**  
+Tags that start with a digit are wrapped in double quotes (Obsidian doesn't support tags starting with numbers):
+- `1.2` → `"1_2"` (period replaced, then quoted)
+- `2023.05` → `"2023_05"`
 - `123` → `"123"`
-- `1.2.3` → `"1.2.3"`
+- `7.3l` → `"7_3l"`
+- `123abc` → `"123abc"`
+
+Tags that don't start with digits remain unquoted (but periods are still replaced):
+- `v2.0` → `v2_0`
+- `project123` → `project123`
 
 **Configuration:**
 ```json
