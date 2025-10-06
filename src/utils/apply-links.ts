@@ -87,6 +87,19 @@ export const applyLinks = (options: YarleOptions, outputNotebookFolders: Array<s
                 else {
                     const regexp = new RegExp(escapeStringRegexp(linkName), 'g');
                     updatedContent = updatedContent.replace(regexp, realFileNameInContent);
+                    
+                    // Remove redundant display names in Obsidian wikilinks
+                    // Pattern: [[NoteName|NoteName]] -> [[NoteName]]
+                    if (options.outputFormat === OutputFormat.ObsidianMD || options.outputFormat === OutputFormat.Heptabase) {
+                        // Escape special regex characters in the filename for safe matching
+                        const escapedFileName = realFileNameInContent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        const redundantLinkPattern = new RegExp(`\\[\\[${escapedFileName}(\.md)?\\|${escapedFileName}\\]\\]`, 'g');
+                        updatedContent = updatedContent.replace(redundantLinkPattern, (match) => {
+                            // Check if .md extension was present
+                            const hasExtension = match.includes('.md|');
+                            return hasExtension ? `[[${realFileNameInContent}.md]]` : `[[${realFileNameInContent}]]`;
+                        });
+                    }
                 }
                 
                 if ((`${fileName}.md` === targetFile || targetFile === linkProps.title) &&
