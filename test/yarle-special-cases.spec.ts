@@ -1446,6 +1446,70 @@ dateFormat: undefined,
 
   });
 
+  it('Enex file with Obsidian internal links - no redundant display names', async () => {
+    const options: YarleOptions = {
+      dateFormat: 'YYYY-MM-DD HH:mm',
+      enexSources: [ `${testDataFolder}test-obsidian-internal-links.enex` ],
+      outputDir: 'out',
+      isMetadataNeeded: true,
+      plainTextNotesOnly: false,
+      templateFile: undefined,
+      outputFormat: OutputFormat.ObsidianMD,
+    };
+    await dropTheRopeRunner.run(options);
+
+    // Check that all files were created
+    assert.equal(
+      fs.existsSync(`${__dirname}/../out/notes/test-obsidian-internal-links/Main Index.md`),
+      true,
+    );
+    assert.equal(
+      fs.existsSync(`${__dirname}/../out/notes/test-obsidian-internal-links/Reference Note Alpha.md`),
+      true,
+    );
+    assert.equal(
+      fs.existsSync(`${__dirname}/../out/notes/test-obsidian-internal-links/Reference Note Beta.md`),
+      true,
+    );
+
+    // Read the main note with links
+    const mainIndexContent = fs.readFileSync(
+      `${__dirname}/../out/notes/test-obsidian-internal-links/Main Index.md`,
+      'utf8',
+    );
+
+    // Verify links do NOT have redundant display names
+    // Should be [[Reference Note Alpha]], NOT [[Reference Note Alpha|Reference Note Alpha]]
+    assert.equal(
+      mainIndexContent.includes('[[Reference Note Alpha|Reference Note Alpha]]'),
+      false,
+      'Link should not have redundant display name',
+    );
+    assert.equal(
+      mainIndexContent.includes('[[Reference Note Beta|Reference Note Beta]]'),
+      false,
+      'Link should not have redundant display name',
+    );
+
+    // Verify links ARE present in correct format
+    assert.equal(
+      mainIndexContent.includes('[[Reference Note Alpha]]'),
+      true,
+      'Link should be in clean format without redundant display name',
+    );
+    assert.equal(
+      mainIndexContent.includes('[[Reference Note Beta]]'),
+      true,
+      'Link should be in clean format without redundant display name',
+    );
+
+    // Verify the expected content matches
+    assert.equal(
+      eol.auto(mainIndexContent),
+      fs.readFileSync(`${__dirname}/data/test-obsidian-internal-links-Main Index.md`, 'utf8'),
+    );
+  });
+
   it('Multiple untitled note - unregognized guid/link', async () => {
     const options: YarleOptions = {
       templateFile: `${testDataFolder}evernotelink-template.templ`,
