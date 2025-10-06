@@ -9,6 +9,10 @@ import {
     newLineRule,
     spanRule,
     strikethroughRule,
+    tableCellRule,
+    tableRowRule,
+    tableRule,
+    tableSectionRule,
     taskItemsRule,
     wikiStyleLinksRule } from './turndown-rules';
 import { OutputFormat } from './../output-format';
@@ -43,6 +47,7 @@ export const getTurndownService = (yarleOptions: YarleOptions) => {
     turndownService.addRule('italic', italicRule);
     turndownService.addRule('underline', underlineRule);
     turndownService.addRule('encrypt', encryptRule);
+    
     if (yarleOptions.outputFormat === OutputFormat.LogSeqMD) {
         turndownService.addRule('logseq_hr', {
                 filter: ['hr'],
@@ -53,7 +58,7 @@ export const getTurndownService = (yarleOptions: YarleOptions) => {
         });
     }
 
-    if(yarleOptions.outputFormat === OutputFormat.Tana) {
+    if(yarleOptions.outputFormat === OutputFormat.Tana) {
         turndownService.addRule('tanaSkipTableRule', {
             filter: ['table'],
             replacement(content: any) {
@@ -72,6 +77,13 @@ export const getTurndownService = (yarleOptions: YarleOptions) => {
                 return `${tanaTableColBlock}${removeNewlines(content)}`;
             },
         })
+    } else {
+        // For non-Tana formats, use custom table rules to fix Evernote table imports
+        // These rules must be added after gfm to override its table handling
+        turndownService.addRule('tableSection', tableSectionRule);
+        turndownService.addRule('tableCell', tableCellRule);
+        turndownService.addRule('tableRow', tableRowRule);
+        turndownService.addRule('table', tableRule);
     }
     if (yarleOptions.keepMDCharactersOfENNotes) {
         turndownService.escape = ((str: string) => str);

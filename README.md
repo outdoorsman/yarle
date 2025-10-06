@@ -284,6 +284,47 @@ Tags that don't start with digits remain unquoted (but periods are still replace
 
 Set to `false` to disable this feature and preserve original tag casing and formatting.
 
+## Table Conversion
+
+Yarle properly converts Evernote tables to markdown format, handling the unique structure of Evernote table exports.
+
+### How Table Conversion Works
+
+Evernote exports tables using only `<td>` elements (no `<thead>` or `<th>` tags), which can cause issues with standard markdown converters. Yarle automatically detects and corrects this:
+
+**✓ Converts Evernote tables correctly:**
+- The first row is treated as the header row
+- Automatically generates proper markdown table dividers (`| --- |`)
+- Removes bold formatting from header cells (markdown headers are already bold)
+- Preserves formatting (bold, italic, etc.) in data rows
+
+**✓ Doesn't break existing tables:**
+- Properly formatted HTML tables (with `<thead>` or `<th>` elements) work normally
+- Tables with empty headers are automatically corrected
+- All table types are handled intelligently
+
+**Example conversion:**
+
+Evernote table (with bold headers):
+```html
+<table>
+  <tbody>
+    <tr><td><b>Header 1</b></td><td><b>Header 2</b></td></tr>
+    <tr><td>Data 1</td><td><b>Bold Data</b></td></tr>
+  </tbody>
+</table>
+```
+
+Converted markdown:
+```markdown
+| Header 1 | Header 2 |
+| --- | --- |
+| Data 1 | **Bold Data** |
+```
+
+### Compatibility
+
+Table conversion works with all output formats except Tana (which has its own table handling).
 
 ## Note links over notebooks? No problem, here is what to do: 
 
