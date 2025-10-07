@@ -77,10 +77,24 @@ export const getCustomZettelDate = (note: EvernoteNoteData): CustomZettelDateRes
 };
 
 /**
- * Formats a date as a Zettelkasten ID (YYYYMMDDHHmm format).
+ * Formats a date as a Zettelkasten ID (YYYYMMDDHHmmss format).
+ * Includes seconds to allow for collision handling.
  */
 export const formatAsZettelId = (date: Date): string => {
-  return Moment(date).format('YYYYMMDDHHmm');
+  return Moment(date).format('YYYYMMDDHHmmss');
+};
+
+/**
+ * Parses a Zettelkasten ID back to a Date object.
+ * Supports both 12-digit (YYYYMMDDHHmm) and 14-digit (YYYYMMDDHHmmss) formats.
+ */
+export const parseZettelId = (zettelId: string): Date | null => {
+  let format = 'YYYYMMDDHHmmss';
+  if (zettelId.length === 12) {
+    format = 'YYYYMMDDHHmm';
+  }
+  const parsed = Moment(zettelId, format, true);
+  return parsed.isValid() ? parsed.toDate() : null;
 };
 
 /**
