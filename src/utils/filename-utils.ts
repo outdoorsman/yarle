@@ -15,6 +15,7 @@ import { escapeStringRegexp } from './escape-string-regexp';
 import { isLogseqJournal } from './is-logseq-journal';
 import { closest } from 'fastest-levenshtein';
 import { EvernoteNoteData } from '../models';
+import { getCustomZettelDate, formatAsZettelId, removeDatePrefixFromTitle } from './custom-zettel-date';
 
 const applyCharacterMapSafely = (title: string): string => {
   return applyCharacterMap(title).replace(/[/\\?%*:|"<>\[\]\+]/g, '-');
@@ -122,7 +123,10 @@ export const getExtension = (resource: any): string => {
 };
 
 export const getZettelKastelId = (note: EvernoteNoteData, dstPath: string): string => {
-  return Moment(note['created']).format('YYYYMMDDHHmm');
+  // Use custom date logic: if title starts with YYYY-MM-DD, use that date
+  // Otherwise, use the note's created date (default behavior)
+  const { zettelDate } = getCustomZettelDate(note);
+  return formatAsZettelId(zettelDate);
 
 };
 
@@ -142,7 +146,20 @@ export const getNoteName = (dstPath: string, note: EvernoteNoteData): string => 
       zettelPrefix;
 
     if (!yarleOptions.useZettelIdAsFilename) {
-      noteName += getFilePrefix(note) !== 'Untitled' ? `${separator}${getFilePrefix(note)}` : '';
+      // Check if custom date was used, and if so, remove date prefix from title
+      const { isCustomDate } = getCustomZettelDate(note);
+      let titleForFilename = note['noteName'] ? note['noteName'].toString() : 'Untitled';
+      
+      if (isCustomDate && yarleOptions.isZettelkastenNeeded) {
+        // Remove the date prefix from the title for the filename
+        titleForFilename = removeDatePrefixFromTitle(titleForFilename);
+        if (!titleForFilename) {
+          titleForFilename = 'Untitled';
+        }
+      }
+      
+      const normalizedTitle = normalizeFilenameString(titleForFilename);
+      noteName += normalizedTitle !== 'Untitled' ? `${separator}${normalizedTitle}` : '';
     }
   } else {
     const fileNamePrefix = getFilePrefix(note);

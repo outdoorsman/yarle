@@ -6,6 +6,7 @@ import { yarleOptions } from './../yarle';
 import { isLogseqJournal } from './is-logseq-journal';
 import {getCreationTime} from './content-utils'
 import { EvernoteNoteData } from './../models';
+import { getCustomZettelDate } from './custom-zettel-date';
 
 export const writeFile = (absFilePath: string, noteContent: string, pureNoteData: EvernoteNoteData): void => {
     try {
@@ -23,7 +24,22 @@ export const writeFile = (absFilePath: string, noteContent: string, pureNoteData
       }
       else {
         fs.writeFileSync(absFilePath, noteContent);
-        setFileDates(absFilePath, pureNoteData.created, pureNoteData.updated);
+        
+        // Use custom date logic when isZettelkastenNeeded is enabled
+        // If the note title starts with YYYY-MM-DD, use that date for file creation
+        if (yarleOptions.isZettelkastenNeeded) {
+          const { zettelDate, isCustomDate } = getCustomZettelDate(pureNoteData);
+          if (isCustomDate) {
+            // Use the date from the title for both created and updated times
+            setFileDates(absFilePath, zettelDate, zettelDate);
+          } else {
+            // Use default behavior
+            setFileDates(absFilePath, pureNoteData.created, pureNoteData.updated);
+          }
+        } else {
+          // Use default behavior when isZettelkastenNeeded is not enabled
+          setFileDates(absFilePath, pureNoteData.created, pureNoteData.updated);
+        }
       }
     } catch (e) {
       // tslint:disable-next-line: no-console
