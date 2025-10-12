@@ -326,6 +326,20 @@ Converted markdown:
 
 Table conversion works with all output formats except Tana (which has its own table handling).
 
+## Custom Zettelkasten Date Handling
+
+When `isZettelkastenNeeded` is enabled, notes with titles starting with `YYYY-MM-DD` format will use that date for the Zettelkasten ID and file creation timestamp (set to midnight). The date prefix is automatically removed from the filename. If duplicate IDs are detected, the timestamp is incremented by seconds to ensure uniqueness.
+
+**Example:**
+- Note title: `2025-01-01 New Year Goals` 
+- Generated file: `20250101000000 New Year Goals.md` (created: 2025-01-01 00:00:00)
+- If duplicate: `20250101000001 New Year Goals.md` (adds 1 second)
+
+**Supported formats:**
+- `2025-01-01 Title`, `2025-01-01: Title`, `2025-01-01 - Title`
+
+**Notes without date prefixes** use the original Evernote creation timestamp (default behavior).
+
 ## Note links over notebooks? No problem, here is what to do: 
 
 In order to minimize the wrong conversion of links due to duplicated note names, you need to do the followings:
